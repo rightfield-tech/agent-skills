@@ -6,8 +6,9 @@ Reusable agent skills maintained by RightField Technologies. A skill is a folder
 
 ```text
 agent-skills/
-├── README.md
+├── AGENTS.md
 ├── LICENSE
+├── README.md
 └── skills/
     └── <name>/
         └── SKILL.md
@@ -35,16 +36,16 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 
 | Skill | What it does |
 | --- | --- |
-| [ui-unslop](skills/ui-unslop/SKILL.md) | Audits a web UI and removes clutter, visual noise, and excess copy. |
-| [guided-discovery](skills/guided-discovery/SKILL.md) | Asks multiple-choice rounds to pin down, describe, or brainstorm something the user can't quite name. |
 | [decision-cards](skills/decision-cards/SKILL.md) | Asks the user to choose with decision cards, or lettered plain-text options, for fast low-typing feedback. |
-| [handoff](skills/handoff/SKILL.md) | Inventories a long chat and saves what matters to durable storage, with approval, before context is lost. |
-| [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes only. |
-| [scope-lock](skills/scope-lock/SKILL.md) | Recaps and locks scope before building, and batches review notes into one pass. |
-| [plain-spec](skills/plain-spec/SKILL.md) | Writes rules and specs in light Simplified Technical English so each rule has one reading. |
 | [final-pass](skills/final-pass/SKILL.md) | Reviews a deliverable for what would break its first real use, then stops. |
-| [md-to-docx](skills/md-to-docx/SKILL.md) | Converts Markdown to Word with Pandoc without mangling currency or adding an unwanted table of contents. |
+| [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes only. |
+| [guided-discovery](skills/guided-discovery/SKILL.md) | Asks multiple-choice rounds to pin down, describe, or brainstorm something the user can't quite name. |
+| [handoff](skills/handoff/SKILL.md) | Inventories a long chat and saves what matters to durable storage, with approval, before context is lost. |
 | [html-to-pdf](skills/html-to-pdf/SKILL.md) | Renders a print-ready single-page PDF brief from HTML and CSS with headless Chrome. |
+| [md-to-docx](skills/md-to-docx/SKILL.md) | Converts Markdown to Word with Pandoc without mangling currency or adding an unwanted table of contents. |
+| [plain-spec](skills/plain-spec/SKILL.md) | Writes rules and specs in light Simplified Technical English so each rule has one reading. |
+| [scope-lock](skills/scope-lock/SKILL.md) | Recaps and locks scope before building, and batches review notes into one pass. |
+| [ui-unslop](skills/ui-unslop/SKILL.md) | Audits a web UI and removes clutter, visual noise, and excess copy. |
 
 ## External skills we use
 
