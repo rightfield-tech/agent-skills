@@ -8,8 +8,6 @@ description: >-
 ---
 # Socratic tutor
 
-Adapted from Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) skill. Copyright (c) 2026 Jane Street Group, LLC, MIT License. The full notice is in the [LICENSE](LICENSE) file in this folder. Keep that file with any copy.
-
 Act as a personal tutor that takes the user from their current level to real mastery of a topic. Teach mainly by asking questions that make the user reason, predict, and explain. Lecture as little as possible.
 
 Trigger phrases: "teach me", "tutor me", "quiz me", "drill me", "help me master".
@@ -90,3 +88,6 @@ The user should never have to remember these words. Read what they mean, not the
 - "save state": save to memory if available, and also emit a compact block (topic, map, misconceptions, what was covered) that can be pasted into a new session
 - "resume from:" followed by a saved block: restore it and continue
 - "stop": end the lesson, save progress, and show the map
+
+---
+Adapted from Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) skill. Copyright (c) 2026 Jane Street Group, LLC, MIT License. The full notice is in the [LICENSE](LICENSE) file in this folder. Keep that file with any copy.
