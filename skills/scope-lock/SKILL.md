@@ -13,6 +13,9 @@ description: >-
 2. Wait for the user's explicit approval of that recap.
 3. Lock the scope at the approved recap. Do not add later requests to the current build. A later addition waits for its own recap and approval.
 
+### Small-change exception
+Skip the recap and approval step for explicit, trivial edits the user directly asks for: typo fixes, one-line tweaks, renaming a label, or a single-file mechanical change with one obvious outcome. If a small edit turns out to touch multiple files, change behavior, or require a design choice, stop and recap before making changes.
+
 ## During review
 1. When the user sends review notes one at a time, record each note and make no edits yet.
 2. Confirm briefly that the note is held, if a reply is needed.

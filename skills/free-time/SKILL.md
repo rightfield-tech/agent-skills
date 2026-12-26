@@ -12,15 +12,21 @@ A pattern for an agent to spend spare capacity on its own research and curiosity
 ## Configuration
 Set these once, in the workspace `README.md`, and change them only with the user's agreement.
 
-| Setting | Default | Meaning |
+| Setting | Suggested default | Meaning |
 | --- | --- | --- |
 | Workspace folder | `free-time/` | The only place a session may write. |
-| Weekly free-time budget | `<weekly_budget_pct>` percent of weekly usage | Cap on usage from scheduled sessions since the weekly reset. |
-| Plan-wide safety stop | `<plan_stop_pct>` percent of weekly plan usage | Above this, scheduled sessions wait until the weekly reset unless the user approves otherwise. |
-| Session time backstop | `<session_minutes>` minutes | Guard against a runaway loop, not a target. |
-| Single-session ceiling | `<session_ceiling_points>` usage points | Stop a session that reaches this, allowing for meter lag. |
-| Schedule window | `<window_start>` to `<window_end>`, user's local time | When scheduled sessions may run. |
+| Weekly free-time budget | `5%` of weekly usage | Cap on usage from scheduled sessions since the weekly reset. |
+| Plan-wide safety stop | `80%` of weekly plan usage | Above this, scheduled sessions wait until the weekly reset unless the user approves otherwise. |
+| Session time backstop | `30` minutes | Guard against a runaway loop, not a target. |
+| Single-session ceiling | `2` usage points | Stop a session that reaches this, allowing for meter lag. |
+| Schedule window | `21:00` to `06:00`, user's local time | When scheduled sessions may run. |
 | Time zone | User's local time zone | Used for all logged times. |
+
+## First-run setup
+Never start an uncapped session. If `README.md` does not exist yet, or if any budget, ceiling, time backstop, or schedule window value is missing or still a placeholder:
+1. Stop before researching.
+2. Ask the user to confirm or adjust the suggested defaults above.
+3. Write the approved settings into `README.md`, then proceed with the session.
 
 ## Workspace files
 - `README.md`: configuration and current rules.
@@ -37,7 +43,7 @@ Set these once, in the workspace `README.md`, and change them only with the user
 - Verify facts before writing them as facts, and mark anything unverified.
 
 ## Session steps
-1. **Check usage first.** Before reading files or doing any setup, record the weekly usage reading as `start_pct` and the start time (24-hour, user's local time). For a scheduled session, stop without working if overall plan usage is above the plan-wide safety stop, or if scheduled free-time usage since the weekly reset has reached the weekly free-time budget. Log the skip. For an on-demand session, run anyway, and mention in one line if usage is above the safety stop.
+1. **Verify limits and check usage first.** Confirm `README.md` has concrete limits (otherwise run **First-run setup**). Before reading other files or doing any setup, record the weekly usage reading as `start_pct` and the start time (24-hour, user's local time). For a scheduled session, stop without working if overall plan usage is above the plan-wide safety stop, or if scheduled free-time usage since the weekly reset has reached the weekly free-time budget. Log the skip. For an on-demand session, run anyway, and mention in one line if usage is above the safety stop.
 2. **Read the folder.** `README.md`, then `questions.md` including active goals, the recent part of `log.md`, `usage.csv`, and any threads the session will touch.
 3. **Predict.** Decide what to work on and record `predicted_pct`, the usage points this session is expected to use.
 4. **First run only.** If `questions.md` is empty, seed a handful of questions from the agent's own curiosity and the user's interests, then pick one.
