@@ -22,7 +22,7 @@ Copy the skill folders you want into a directory your agent reads. Many agents r
 ```bash
 git clone https://github.com/rightfield-tech/agent-skills.git
 mkdir -p .agents/skills
-cp -R agent-skills/skills/bro agent-skills/skills/unslop .agents/skills/
+cp -R agent-skills/skills/scope-lock agent-skills/skills/decision-cards .agents/skills/
 ```
 
 For personal skills, copy into `~/.agents/skills/` instead of `.agents/skills/`.
@@ -35,8 +35,6 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 
 | Skill | What it does |
 | --- | --- |
-| [bro](skills/bro/SKILL.md) | Restates the last message in plain language with no jargon. |
-| [unslop](skills/unslop/SKILL.md) | Edits copy to remove AI-sounding writing patterns. |
 | [ui-unslop](skills/ui-unslop/SKILL.md) | Audits a web UI and removes clutter, visual noise, and excess copy. |
 | [guided-discovery](skills/guided-discovery/SKILL.md) | Asks multiple-choice rounds to pin down, describe, or brainstorm something the user can't quite name. |
 | [decision-cards](skills/decision-cards/SKILL.md) | Asks the user to choose with decision cards, or lettered plain-text options, for fast low-typing feedback. |
@@ -48,11 +46,14 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 | [md-to-docx](skills/md-to-docx/SKILL.md) | Converts Markdown to Word with Pandoc without mangling currency or adding an unwanted table of contents. |
 | [html-to-pdf](skills/html-to-pdf/SKILL.md) | Renders a print-ready single-page PDF brief from HTML and CSS with headless Chrome. |
 
+## External skills we use
+
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT) for `bro` (plain-language restatement) and `unslop` (cutting AI-sounding writing).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
-- `bro` and `unslop` are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, MIT License, Copyright (c) 2026 Lauren Tan.
 - `ui-unslop` is inspired by [@Sujay__Raj's post on X](https://x.com/Sujay__Raj/status/2136447337807429837).
