@@ -37,6 +37,7 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 | --- | --- |
 | [ui-unslop](skills/ui-unslop/SKILL.md) | Audits a web UI and removes clutter, visual noise, and excess copy. |
 | [guided-discovery](skills/guided-discovery/SKILL.md) | Asks multiple-choice rounds to pin down, describe, or brainstorm something the user can't quite name. |
+| [socratic-tutor](skills/socratic-tutor/SKILL.md) | Teaches a topic to mastery with one question at a time, a skill map, and strict scoring. |
 | [decision-cards](skills/decision-cards/SKILL.md) | Asks the user to choose with decision cards, or lettered plain-text options, for fast low-typing feedback. |
 | [handoff](skills/handoff/SKILL.md) | Inventories a long chat and saves what matters to durable storage, with approval, before context is lost. |
 | [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes only. |
@@ -56,4 +57,5 @@ MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
+- `socratic-tutor` is adapted from [Jane Street's socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) (MIT). Their notice is in [skills/socratic-tutor/LICENSE](skills/socratic-tutor/LICENSE). Keep it with the skill when you copy it.
 - `ui-unslop` is inspired by [@Sujay__Raj's post on X](https://x.com/Sujay__Raj/status/2136447337807429837).
