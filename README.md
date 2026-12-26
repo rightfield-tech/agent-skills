@@ -45,6 +45,7 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 | [md-to-docx](skills/md-to-docx/SKILL.md) | Converts Markdown to Word with Pandoc without mangling currency or adding an unwanted table of contents. |
 | [plain-spec](skills/plain-spec/SKILL.md) | Writes rules and specs in light Simplified Technical English so each rule has one reading. |
 | [scope-lock](skills/scope-lock/SKILL.md) | Recaps and locks scope before building, and batches review notes into one pass. |
+| [socratic-tutor](skills/socratic-tutor/SKILL.md) | Teaches a topic to mastery with one question at a time, a skill map, and strict scoring. |
 | [ui-unslop](skills/ui-unslop/SKILL.md) | Audits a web UI and removes clutter, visual noise, and excess copy. |
 
 ## External skills we use
@@ -57,4 +58,5 @@ MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
+- `socratic-tutor` is adapted from [Jane Street's socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) (MIT). Their notice is in [skills/socratic-tutor/LICENSE](skills/socratic-tutor/LICENSE). Keep it with the skill when you copy it.
 - `ui-unslop` is inspired by [@Sujay__Raj's post on X](https://x.com/Sujay__Raj/status/2136447337807429837).
