@@ -39,7 +39,7 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 | [challenger](skills/challenger/SKILL.md) | Runs an independent second-seat critique of an idea, plan, pitch, draft, or prior answer. |
 | [decision-cards](skills/decision-cards/SKILL.md) | Asks the user to choose with decision cards, or lettered plain-text options, for fast low-typing feedback. |
 | [final-pass](skills/final-pass/SKILL.md) | Reviews a deliverable for what would break its first real use, then stops. |
-| [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes only. |
+| [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes and small helper scripts. |
 | [guided-discovery](skills/guided-discovery/SKILL.md) | Asks multiple-choice rounds to pin down, describe, or brainstorm something the user can't quite name. |
 | [handoff](skills/handoff/SKILL.md) | Inventories a long chat and saves what matters to durable storage, with approval, before context is lost. |
 | [html-to-pdf](skills/html-to-pdf/SKILL.md) | Renders a print-ready single-page PDF brief from HTML and CSS with headless Chrome. |
