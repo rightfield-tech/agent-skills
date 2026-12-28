@@ -7,6 +7,7 @@ Reusable agent skills maintained by RightField Technologies. A skill is a folder
 ```text
 agent-skills/
 ├── AGENTS.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 └── skills/
@@ -52,6 +53,10 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 ## External skills we use
 
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT) for `bro` (plain-language restatement) and `unslop` (cutting AI-sounding writing).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
