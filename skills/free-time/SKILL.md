@@ -28,7 +28,7 @@ Set these once, in the workspace `RULES.md`, and change them only with the user'
 Never start an uncapped session. If `RULES.md` does not exist yet, if `limits_confirmed` is not `yes`, or if any budget, ceiling, time backstop, or schedule window value is missing or still a placeholder:
 1. Stop before researching.
 2. Ask the user to confirm or adjust the suggested defaults above.
-3. Copy each starter file from this skill's `assets/` folder into the workspace only when that file is missing: `RULES.md`, `questions.md`, `log.md`, `usage.csv`, `.gitignore`, and `scripts/build_readme.py`. If `assets/` is missing, create those files from the structures described in this skill. If `RULES.md` is missing and an older `README.md` still holds the rules, copy the confirmed limits from that file into `RULES.md` before asking the user to confirm anything that is still missing.
+3. Copy this skill's `assets/*` into the workspace root, and copy `scripts/build_readme.py` into `<workspace>/scripts/build_readme.py`. Copy a file only when the destination file is missing. If `assets/` or `scripts/build_readme.py` is missing, create those files from the structures described in this skill. If `RULES.md` is missing and an older `README.md` still holds the rules, copy the confirmed limits from that file into `RULES.md` before asking the user to confirm anything that is still missing.
 4. Write the approved settings into `RULES.md`, set `limits_confirmed: yes`, and adapt `RULES.md` and `scripts/build_readme.py` as needed (topic lanes, schedule window, optional git).
 5. Proceed with the session.
 
