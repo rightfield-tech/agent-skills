@@ -36,6 +36,7 @@ If your agent does not load a skills directory, copy a skill's `SKILL.md` into w
 
 | Skill | What it does |
 | --- | --- |
+| [challenger](skills/challenger/SKILL.md) | Runs an independent second-seat critique of an idea, plan, pitch, draft, or prior answer. |
 | [decision-cards](skills/decision-cards/SKILL.md) | Asks the user to choose with decision cards, or lettered plain-text options, for fast low-typing feedback. |
 | [final-pass](skills/final-pass/SKILL.md) | Reviews a deliverable for what would break its first real use, then stops. |
 | [free-time](skills/free-time/SKILL.md) | Runs bounded, budget-capped autonomous research sessions that write notes only. |
@@ -58,5 +59,6 @@ MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
+- `challenger` is inspired by Hiroya Makino & Hiroyuki Sakai's [Optimizing LLM Personas for the Two-Agent Divergent Association Task](https://arxiv.org/abs/2612.11008) (Toyota Central R&D Labs., Dec 2026).
 - `socratic-tutor` is adapted from [Jane Street's socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) (MIT). Their notice is in [skills/socratic-tutor/LICENSE](skills/socratic-tutor/LICENSE). Keep it with the skill when you copy it.
 - `ui-unslop` is inspired by [@Sujay__Raj's post on X](https://x.com/Sujay__Raj/status/2136447337807429837).
