@@ -18,6 +18,7 @@ The workspace folder is the only place a session may write. Suggested folder nam
 | Thread notes | One `.md` file per thread, kept flat at the workspace root so relative links stay intact. |
 | `scripts/` | Small helper scripts. Notes still come first. |
 | `README.md` | Optional auto-generated human-browsable index. Sessions do not need to read it and must not edit it by hand. Rebuild it with `scripts/build_readme.py`. |
+| `README.v1.bak.md` | Backup of a v1 rules file, created during upgrade. Do not edit it. It is not a research note. |
 | `pitches.md` | Optional. Create it only when a pitch is waiting for the user. |
 
 Keep research notes as `.md` files at the workspace root. Do not nest them in subfolders.
@@ -58,7 +59,7 @@ Before researching a question, write a best-guess answer and a confidence percen
 
 - When a pickup from a thread's "next pulls" list is used, strike it from that list.
 - Verify facts before writing them as facts. Mark anything unverified.
-- "Nothing grabbed me" is a valid outcome. Never pad.
+- "Nothing grabbed me" is a valid outcome. Log it as `yield` = `none` with a blank `yield_note`. Never pad.
 - Link thread notes to the questions they came from with relative Markdown links.
 
 ### Non-self quota
@@ -123,10 +124,10 @@ date,trigger,start_time,end_time,predicted_pct,start_pct,end_pct,threads_touched
 | `fetches` | Count of page or document fetches. |
 | `questions_added` | Count of questions added to `questions.md`. |
 | `questions_closed` | Count of questions closed. |
-| `clean` | `yes` or `no`. `yes` only when the session ran alone with no concurrent or overlapping sessions. If overlap is unknown, use `no`. |
+| `clean` | `yes` or `no`. `yes` only when no other agent or session was using the usage meter during the run. Count another free-time session, and count any other agent or chat on the same meter. If that overlap is unknown, use `no`. |
 | `rules_version` | Copied from `RULES.md`, so efficiency can be compared across rule changes. |
-| `yield` | One of `pitch`, `falsification`, `synthesis`, or `confirm`. `confirm` is a fine, valid result. |
-| `yield_note` | Required with every `yield` label. Relative filename of the supporting `.md` note. |
+| `yield` | One of `pitch`, `falsification`, `synthesis`, `confirm`, or `none`. `confirm` is a fine, valid result. `none` means the session finished with nothing worth keeping, including "nothing grabbed me". |
+| `yield_note` | Required for `pitch`, `falsification`, `synthesis`, and `confirm`. Relative filename of the supporting `.md` note. When `yield` is `none`, leave `yield_note` blank. |
 
 ### Bookending
 
@@ -135,7 +136,46 @@ date,trigger,start_time,end_time,predicted_pct,start_pct,end_pct,threads_touched
 3. During wrap-up, write the usage row with `end_time` and `end_pct` blank.
 4. After logging and scheduling, read usage again and fill in `end_pct` and `end_time`.
 5. If the meter seems to lag, note it in `log.md` instead of guessing how to split the cost.
-6. If a scheduled session stops without working, log the skip and write a usage row with `yield` and `yield_note` blank.
+6. If a scheduled session stops before any research work, log it as a skipped session. "Nothing grabbed me" is not a skip. Log that outcome as `yield` = `none`.
+
+### Skipped sessions
+
+A skipped session stops before any research work. A scheduled wake that hits the plan-wide safety stop or the weekly free-time budget is a skipped session.
+
+Log the skip in `log.md`. Write one `usage.csv` row with:
+
+- `threads_touched`, `files_changed`, `web_lookups`, `searches`, `fetches`, `questions_added`, and `questions_closed` set to `0`
+- `predicted_pct` set to `0`
+- `yield` and `yield_note` left blank
+- `clean` set by the normal rule
+- `rules_version` copied from this file
+- `start_pct` and `start_time` from the opening meter read
+- `end_pct` and `end_time` filled when the meter can be read
+
+`scripts/build_readme.py` treats a row as skipped when `yield` and `yield_note` are blank and those seven counters are `0` or blank. It omits skipped rows from the Sessions count and from Average usage points. When the skipped count is not zero, the index shows a Skipped row. Total usage points still sums every row that has both `start_pct` and `end_pct`, including a skipped row.
+
+On this early stop, do not research and do not schedule another wake.
+
+## Improvement loop
+
+Review `usage.csv` on a schedule so a rule change can be judged by useful work per usage point.
+
+Run the review when the session did real work (it is not a skipped session) and either point is true:
+
+- 5 or more clean sessions have been logged since the previous improvement review. A clean session is a row with `clean` = `yes` that is not a skipped row.
+- The session date is 7 or more days after the previous improvement review, and at least one clean session was logged in that span.
+
+If `log.md` has no improvement review yet, count every clean session in `usage.csv`. For the weekly check, use the date of the earliest clean session in place of the previous review date. If there is no clean session, skip the review.
+
+When the review runs:
+
+1. Group the non-skipped `usage.csv` rows by `rules_version`.
+2. For each group, record the yield mix (counts of `pitch`, `falsification`, `synthesis`, `confirm`, and `none`), the average usage cost of clean sessions (`end_pct - start_pct` where both values are present), and the sums of `searches` and `fetches`. Leave a blank search or fetch cell out of the sum. Do not treat a blank as zero.
+3. Compare the current `rules_version` with the previous one when both groups contain a clean session.
+4. Propose at most one concrete rule tweak that should raise useful work per usage point. Name the rule sentence to change and the one metric it should move. If the numbers do not support a tweak, propose none.
+5. Append an `improvement review` entry to `log.md` with the date, the comparison, and the proposal or `no tweak`.
+6. Tell the user the proposal. Do not edit `RULES.md` until the user adopts the tweak.
+7. If the user adopts the tweak, update that rule in `RULES.md`, bump `rules_version` (for example `v2` to `v3`), and log the old version, the new version, and the sentence that changed. Later sessions copy the new `rules_version` into `usage.csv`, so the next review can compare before and after.
 
 ## Self-scheduling
 
@@ -168,7 +208,7 @@ The user always comes first. If the user messages during a session, answer them 
 
 ## Reporting
 
-Tell the user only if something is clearly worth their attention. A pitch that survived the `challenger` gate is worth reporting. A quiet session with a `confirm` yield does not need a report.
+Tell the user only if something is clearly worth their attention. A pitch that survived the `challenger` gate is worth reporting. An improvement-loop proposal is worth reporting. A quiet session with a `confirm` or `none` yield does not need a report.
 
 ## Optional Git repository and front door
 
