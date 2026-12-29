@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build README.md from a flat free-time workspace.
 
-Pure Python 3 standard library. Deterministic and idempotent: the same
-workspace files always produce the same README.md.
+Pure Python 3 standard library. When issue tracking is off or missing, the
+same workspace files always produce the same README.md and the script makes
+no network calls. When issue tracking is on, the index also lists open
+GitHub issues.
 
 Running this script can also do two safe, one-time upgrades:
 
@@ -24,6 +26,10 @@ import io
 import re
 import sys
 from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
 # Example topic lanes. Edit the names and keywords for this workspace.
 # Matching is case-insensitive against whole words in the note filename
@@ -425,6 +431,83 @@ def render_glance(rows: list[dict[str, str]]) -> list[str]:
     return lines
 
 
+def issues_page_url(repo: str) -> str:
+    return f"https://github.com/{repo}/issues"
+
+
+def render_open_questions(root: Path) -> list[str]:
+    """List open GitHub issues when issue tracking is on.
+
+    Makes no network call when issue tracking is off or missing. If GitHub
+    cannot be read, links to the issues page instead of failing.
+    """
+    try:
+        from free_time_settings import load_settings, read_token, split_repo
+        from github_client import GitHubClient, GitHubError, is_pull_request
+    except ImportError:
+        return []
+
+    settings = load_settings(root)
+    if not settings.issue_tracking_on:
+        return []
+
+    lines = ["## Open questions", ""]
+    repo = settings.github_repo
+    parts = split_repo(repo) if repo else None
+    fallback = issues_page_url(repo) if parts else ""
+
+    token, token_error = read_token(settings)
+    if token_error or parts is None:
+        if fallback:
+            lines.append(
+                f"GitHub issues could not be read. See the [issues page]({fallback})."
+            )
+        else:
+            lines.append("GitHub issues could not be read.")
+        lines.append("")
+        return lines
+
+    owner, name = parts
+    try:
+        items = GitHubClient(token=token).list_open_issues(owner, name)
+    except GitHubError:
+        lines.append(
+            f"GitHub issues could not be read. See the [issues page]({fallback})."
+        )
+        lines.append("")
+        return lines
+
+    issues = [item for item in items if not is_pull_request(item)]
+    if not issues:
+        lines.append("No open issues.")
+        lines.append("")
+        return lines
+
+    for item in issues:
+        number = item.get("number")
+        title = markdown_escape(str(item.get("title") or f"Issue {number}"))
+        url = item.get("html_url") or f"{fallback}/{number}"
+        status = item.get("status")
+        status_name = ""
+        if isinstance(status, dict) and status.get("name"):
+            status_name = str(status["name"])
+        labels = []
+        for label in item.get("labels") or []:
+            if isinstance(label, dict) and label.get("name"):
+                labels.append(str(label["name"]))
+            elif isinstance(label, str):
+                labels.append(label)
+        extra = []
+        if status_name:
+            extra.append(status_name)
+        if labels:
+            extra.append(", ".join(labels))
+        suffix = f" — {'; '.join(extra)}" if extra else ""
+        lines.append(f"- [#{number} {title}]({url}){suffix}")
+    lines.append("")
+    return lines
+
+
 def render_pitches(root: Path) -> list[str]:
     pitches_path = root / "pitches.md"
     if not pitches_path.is_file():
@@ -512,6 +595,7 @@ def build_readme(root: Path) -> str:
     ]
     lines.extend(render_quick_links(root))
     lines.extend(render_glance(usage_rows))
+    lines.extend(render_open_questions(root))
     lines.extend(render_pitches(root))
     lines.extend(render_recent_sessions(log_text))
     lines.extend(render_topics(root))

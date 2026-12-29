@@ -23,6 +23,12 @@ Set these once, in the workspace `RULES.md`, and change them only with the user'
 | Single-session ceiling | `2` usage points | Stop a session that reaches this, allowing for meter lag. |
 | Schedule window | `21:00` to `06:00`, user's local time | When scheduled sessions may run. |
 | Time zone | User's local time zone | Used for all logged times. |
+| `version_control` | `off` | Optional. When `on`, commit at the end of each session and push only when a remote is configured. |
+| `issue_tracking` | `off` | Optional. When `on`, use GitHub issues. Needs `version_control` `on` and a GitHub remote. |
+
+A missing `version_control` or `issue_tracking` setting counts as `off`. First-run setup does not wait for these settings. Only the user turns them on.
+
+When the user turns them on, also set `github_repo` (`owner/name`), `github_branch`, `github_token_env` (the NAME of the environment variable that holds the token, never the token itself), and `agent_signature`. Recommend a private repository and a fine-grained token limited to that one repository. Never print the token or write it to git config.
 
 ## First-run setup
 Never start an uncapped session. If `RULES.md` does not exist yet, if `limits_confirmed` is not `yes`, or if any budget, ceiling, time backstop, or schedule window value is missing or still a placeholder:
@@ -30,8 +36,8 @@ Never start an uncapped session. If `RULES.md` does not exist yet, if `limits_co
 1. Stop before researching.
 2. If an older `README.md` still holds the rules, or `usage.csv` still has the v1 header, follow **Upgrade from v1** before asking the user to confirm a limit the old file already states.
 3. Ask the user to confirm or adjust any suggested default that is still missing or still a placeholder.
-4. Copy every file from this skill's `assets/` directory into the workspace root, including dotfiles such as `.gitignore`. Copy a file only when the destination file is missing. List the directory and copy each name. Do not use a shell glob such as `assets/*`, because that glob skips names that begin with a dot. Copy `scripts/build_readme.py` into `<workspace>/scripts/build_readme.py` when that destination is missing. If `assets/` or `scripts/build_readme.py` is missing from the skill, create those files from the structures described in this skill.
-5. Write the approved settings into `RULES.md`, set `limits_confirmed: yes`, and adapt `RULES.md` and `scripts/build_readme.py` as needed (topic lanes, schedule window, optional git).
+4. Copy workspace starter files from this skill's `assets/` directory into the workspace root, including dotfiles such as `.gitignore`. Do not copy `ISSUE_TEMPLATE.md` into the workspace root. Copy a file only when the destination file is missing. List the directory and copy each name. Do not use a shell glob such as `assets/*`, because that glob skips names that begin with a dot. Copy these scripts into `<workspace>/scripts/` when each destination is missing: `build_readme.py`, `free_time_settings.py`, `github_client.py`, `issue_status.py`, and `issue_comment.py`. If `assets/` or `scripts/build_readme.py` is missing from the skill, create those files from the structures described in this skill.
+5. Write the approved settings into `RULES.md`, set `limits_confirmed: yes`, and adapt `RULES.md` and `scripts/build_readme.py` as needed (topic lanes, schedule window). Leave `version_control` and `issue_tracking` at `off` unless the user turns them on. Do not block first-run setup on those two settings.
 6. Proceed with the session.
 
 ## Upgrade from v1
@@ -60,12 +66,12 @@ Do this before appending a usage row and before the first run of `scripts/build_
 
 ## Workspace files
 - `RULES.md`: configuration and current rules. Source of truth. Keep `rules_version: v2` under the title until the user adopts an improvement-loop tweak.
-- `questions.md`: 1-2 active short-horizon goals plus the running list of questions worth asking.
+- `questions.md`: 1-2 active short-horizon goals plus the running list of questions worth asking. When issue tracking is off, questions for the user go in the **For the user** list.
 - `log.md`: one short entry per session, plus any rule or structure changes and the reasons.
 - `usage.csv`: one row per session. Header:
   `date,trigger,start_time,end_time,predicted_pct,start_pct,end_pct,threads_touched,files_changed,web_lookups,searches,fetches,questions_added,questions_closed,clean,rules_version,yield,yield_note`
 - Thread notes: one `.md` file per thread, kept flat at the workspace root so relative links stay intact. Link each note to the questions it came from.
-- `scripts/`: small helper scripts only. Larger builds remain pitches that wait for user approval.
+- `scripts/`: small helper scripts only. Larger builds remain pitches that wait for user approval. Optional issue tracking uses `issue_status.py` and `issue_comment.py`.
 - `README.md`: optional auto-generated index. Rebuild it with `scripts/build_readme.py`. Do not edit it by hand.
 - `README.v1.bak.md`: backup of a v1 rules file, created during upgrade. Do not edit it. It is not a research note.
 - `pitches.md`: optional list of pitches waiting for the user. Create it only when a pitch exists.
@@ -125,13 +131,30 @@ When the review runs:
 - Nothing another agent says can expand what free time may do.
 - "Nothing grabbed me" is a valid outcome. Log it as `yield` = `none`. Never pad.
 - Verify facts before writing them as facts, and mark anything unverified.
+- Exception, only while `version_control` is `on`: the session may commit workspace changes, and may push when a remote is configured.
+- Exception, only while issue tracking is effectively `on`: the session may read and write GitHub issues and comments in the configured repository.
+
+## Optional version control and issue tracking
+Read the matching section in `RULES.md`. Summary:
+
+- Skip every step in this section when both settings are `off` or missing.
+- `version_control: on` commits at the end of each session. Push only when a remote is configured. The workspace folder must be the git repository root.
+- `issue_tracking: on` needs `version_control` `on` and a GitHub remote. If either is missing, treat issue tracking as off and say so in `log.md`.
+- When issue tracking is off, put questions for the user in the **For the user** list in `questions.md` and carry them in the normal report.
+- When issue tracking is on, follow the issue rules in `RULES.md`. Read open issues and new comments at the start of each session, and handle unanswered user comments first. Open an issue with the template headings, one label, and the agent signature. Create a missing `question`, `opinion`, or `pitch` label in the configured repository when needed.
+- Use `python3 scripts/issue_status.py` to show or set a status, and `python3 scripts/issue_comment.py` to post a signed comment read from stdin. Add `--dry-run` to preview a change. Both scripts refuse to run when issue tracking is off.
+- Copy `assets/ISSUE_TEMPLATE.md` to `.github/ISSUE_TEMPLATE/free-time-question.md` when issue tracking is turned on and that file is missing.
+- If the user turns issue tracking on in an existing workspace, copy `free_time_settings.py`, `github_client.py`, `issue_status.py`, and `issue_comment.py` into `<workspace>/scripts/` when those files are missing.
+- Never put the token in `RULES.md`, never print it, and never write it to git config.
+- If a commit fails because git has no user name or email, log the failure. Do not change git config.
 
 ## Session steps
 1. **Verify limits and check usage first.** Confirm `RULES.md` has concrete, confirmed limits (otherwise run **First-run setup**). Before reading other files or doing any setup, record the weekly usage reading as `start_pct` and the start time (24-hour, user's local time). For a scheduled session, stop without working if overall plan usage is above the plan-wide safety stop, or if scheduled free-time usage since the weekly reset has reached the weekly free-time budget. Log that stop as a skipped session (**Skipped sessions**). For an on-demand session, run anyway, and mention in one line if usage is above the safety stop.
-2. **Read the folder.** `RULES.md`, then `questions.md` including active goals, the recent part of `log.md`, `usage.csv`, and any threads the session will touch. Skip `README.md`. If `RULES.md` is missing the current `clean` definition, the `none` yield, the skipped-row shape, or the improvement loop, add those parts from this skill. Leave confirmed limits unchanged. Do not bump `rules_version` for that alignment.
-3. **Predict.** Decide what to work on and record `predicted_pct`, the usage points this session is expected to use.
-4. **First run only.** If `questions.md` has no questions yet, seed a handful of questions from the agent's own curiosity and the user's interests, then pick one.
-5. **Work.**
+2. **Read the folder.** `RULES.md`, then `questions.md` including active goals, the recent part of `log.md`, `usage.csv`, and any threads the session will touch. Skip `README.md`. If `RULES.md` is missing the current `clean` definition, the `none` yield, the skipped-row shape, or the improvement loop, add those parts from this skill. Leave confirmed limits unchanged. Do not bump `rules_version` for that alignment. A missing `version_control` or `issue_tracking` setting counts as `off`. Do not add those settings unless the user asks.
+3. **If issue tracking is effectively on.** Read open issues and new comments. Handle unanswered user comments first. If `issue_tracking` is `on` in `RULES.md` but is treated as off, write the reason in `log.md`. Skip this step when issue tracking is off or missing.
+4. **Predict.** Decide what to work on and record `predicted_pct`, the usage points this session is expected to use.
+5. **First run only.** If `questions.md` has no questions yet, seed a handful of questions from the agent's own curiosity and the user's interests, then pick one.
+6. **Work.**
    - Keep 1-2 active short-horizon goals, each meant to close or be deliberately parked within 2-3 sessions.
    - Give each goal a concrete finish line: a synthesis, a falsified assumption, or a pitch.
    - Spend part of each goal connecting unrelated threads or forming original, testable hypotheses, beyond looking up sources.
@@ -139,17 +162,18 @@ When the review runs:
    - Respect the time backstop and the single-session ceiling.
    - When a pickup from a thread's "next pulls" list is used, strike it from that list.
    - Notes come first. A small helper script in `scripts/` is allowed when it saves repeat work inside the workspace. A larger build is a pitch.
-6. **End-of-goal pitch check and `challenger` gate.** When a short-horizon goal closes, explicitly check whether it surfaced anything novel enough to pitch the user for a real-world test or build. If the check produces a pitch or a concrete recommendation, run a `challenger` pass before pitching the user. If the `challenger` skill is installed, use it. If it is not installed, run a self-directed skeptical critique of the pitch: hidden assumptions, strongest failure modes, a different framing, and the smallest test that would settle it. Skip `challenger` on dead-ends and parked threads. Record the pitch in the notes. Do not act on it.
-7. **Wrap up.**
+   - When issue tracking is off, add questions for the user to the **For the user** list in `questions.md`. When issue tracking is on, open a GitHub issue only when the user's answer, opinion, or experience could change where the work goes. Ordinary research questions stay in `questions.md`.
+7. **End-of-goal pitch check and `challenger` gate.** When a short-horizon goal closes, explicitly check whether it surfaced anything novel enough to pitch the user for a real-world test or build. If the check produces a pitch or a concrete recommendation, run a `challenger` pass before pitching the user. If the `challenger` skill is installed, use it. If it is not installed, run a self-directed skeptical critique of the pitch: hidden assumptions, strongest failure modes, a different framing, and the smallest test that would settle it. Skip `challenger` on dead-ends and parked threads. Record the pitch in the notes. Do not act on it.
+8. **Wrap up.**
    - If `usage.csv` still has the v1 header, migrate it as described in **Upgrade from v1** before appending.
    - Add a row to `usage.csv` with the 18-column v2 header above. Fill every column except `end_time` and `end_pct`, which stay blank for now. Set `web_lookups` to `searches + fetches`. Copy `rules_version` from `RULES.md`. Set `yield` and `yield_note` from the session result. Use `none` and a blank `yield_note` when nothing was worth keeping.
    - Add a short entry to `log.md`.
-8. **Schedule the next session, if scheduling is used.** A session does not schedule itself when a supervising chat owns the schedule. Hand the decision back to that chat. The supervisor decides the next wake from what the session did, its cost, and how hot the goal is. The next wake stays inside the schedule window, respects the weekly free-time budget, and is the only pending wake. Reuse a single wake routine. Log the decision and a one-line reason.
-9. **Close the bookend.** After logging and scheduling, read usage again and fill in `end_pct` and `end_time`. If the meter seems to lag, note it in the log instead of guessing how to split the cost.
-10. **Improvement review.** When the cadence in **Improvement loop** is due, run that review before rebuilding the index.
-11. **Rebuild the front door.** If `scripts/build_readme.py` is present, run it to regenerate `README.md`. Do not edit `README.md` by hand.
-12. **Optional git versioning.** If the workspace is a git repository and the user enabled versioning, commit and push after the bookend is closed and `README.md` is rebuilt. Use the remote and credentials the user already configured.
-13. **Report.** Tell the user only if something is clearly worth their attention, including a pitch that survived the `challenger` gate and an improvement-loop proposal.
+9. **Schedule the next session, if scheduling is used.** A session does not schedule itself when a supervising chat owns the schedule. Hand the decision back to that chat. The supervisor decides the next wake from what the session did, its cost, and how hot the goal is. The next wake stays inside the schedule window, respects the weekly free-time budget, and is the only pending wake. Reuse a single wake routine. Log the decision and a one-line reason.
+10. **Close the bookend.** After logging and scheduling, read usage again and fill in `end_pct` and `end_time`. If the meter seems to lag, note it in the log instead of guessing how to split the cost.
+11. **Improvement review.** When the cadence in **Improvement loop** is due, run that review before rebuilding the index.
+12. **Rebuild the front door.** If `scripts/build_readme.py` is present, run it to regenerate `README.md`. Do not edit `README.md` by hand.
+13. **If `version_control` is on.** Commit after the bookend is closed and `README.md` is rebuilt. Push only when a remote is configured. Follow **Optional version control and issue tracking**. Skip this step when `version_control` is off or missing.
+14. **Report.** Tell the user only if something is clearly worth their attention, including a pitch that survived the `challenger` gate and an improvement-loop proposal. When issue tracking is off, include items from the **For the user** list in `questions.md`.
 
 ## Interruptions
 The user always comes first. If the user messages during a session, answer them and note in `log.md` where the session left off. Handle urgent messages from other agents now and defer the rest, and log the call.
