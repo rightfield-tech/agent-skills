@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = SKILL_ROOT / "scripts"
 ASSETS = SKILL_ROOT / "assets"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 sys.path.insert(0, str(SCRIPTS))
 
 import build_readme  # noqa: E402
@@ -432,8 +433,7 @@ class ReadmeTests(unittest.TestCase):
         return workspace
 
     def test_off_or_missing_matches_baseline_and_makes_no_network_calls(self):
-        baseline_script = Path("/tmp/build_readme.py.baseline")
-        self.assertTrue(baseline_script.is_file())
+        expected = (FIXTURES / "climate_off_readme.md").read_text(encoding="utf-8")
         for tracking in ("off", None):
             workspace = self.make_workspace(tracking)
             (workspace / "climate-systems.md").write_text(
@@ -441,20 +441,6 @@ class ReadmeTests(unittest.TestCase):
             )
             with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network call")):
                 readme = build_readme.build_readme(workspace)
-            baseline_ws = Path(tempfile.mkdtemp())
-            self.addCleanup(lambda p=baseline_ws: shutil.rmtree(p, ignore_errors=True))
-            for item in workspace.iterdir():
-                if item.name == "scripts":
-                    (baseline_ws / "scripts").mkdir()
-                    shutil.copy(baseline_script, baseline_ws / "scripts" / "build_readme.py")
-                elif item.is_file():
-                    shutil.copy(item, baseline_ws / item.name)
-            subprocess.run(
-                [sys.executable, str(baseline_ws / "scripts" / "build_readme.py"), str(baseline_ws)],
-                check=True,
-                capture_output=True,
-            )
-            expected = (baseline_ws / "README.md").read_text(encoding="utf-8")
             self.assertEqual(readme, expected)
             self.assertNotIn("## Open questions", readme)
 
@@ -486,8 +472,6 @@ class SampleWorkspaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
             for path in ASSETS.iterdir():
-                if path.name == "ISSUE_TEMPLATE.md":
-                    continue
                 shutil.copy(path, workspace / path.name)
             copy_runtime_scripts(workspace)
             subprocess.run(
@@ -496,9 +480,10 @@ class SampleWorkspaceTests(unittest.TestCase):
                 capture_output=True,
             )
             readme = (workspace / "README.md").read_text(encoding="utf-8")
-            baseline = Path("/tmp/free-time-baseline/README.md").read_text(encoding="utf-8")
-            self.assertEqual(readme, baseline)
+            expected = (FIXTURES / "starter_readme.md").read_text(encoding="utf-8")
+            self.assertEqual(readme, expected)
             self.assertNotIn("## Open questions", readme)
+            self.assertNotIn("ISSUE_TEMPLATE.md", readme)
             settings = free_time_settings.load_settings(workspace)
             self.assertEqual(settings.version_control, "off")
             self.assertEqual(settings.issue_tracking, "off")

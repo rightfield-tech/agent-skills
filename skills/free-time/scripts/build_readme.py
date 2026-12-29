@@ -48,6 +48,7 @@ RESERVED_MARKDOWN = {
     "questions.md",
     "log.md",
     "pitches.md",
+    "issue_template.md",
 }
 
 RECENT_SESSION_LIMIT = 8
